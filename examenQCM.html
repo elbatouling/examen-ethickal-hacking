@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM Sécurité Informatique — Prof. Azeddine KHIAT</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2535;
+    --accent: #00e5ff;
+    --accent2: #ff3d71;
+    --accent3: #ffdd57;
+    --green: #00e096;
+    --text: #e8eaf0;
+    --muted: #6b7694;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid noise background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 48px 40px 36px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,229,255,0.04) 0%, transparent 100%);
+  }
+
+  .header-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,12,16,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .progress-bar-outer {
+    flex: 1;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .progress-stats {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .score-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent3);
+    background: rgba(255,221,87,0.1);
+    border: 1px solid rgba(255,221,87,0.2);
+    padding: 4px 12px;
+    border-radius: 99px;
+  }
+
+  /* ─── LAYOUT ─── */
+  .main {
+    position: relative;
+    z-index: 5;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── MODULE HEADER ─── */
+  .module-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 10px 16px;
+    background: rgba(0,229,255,0.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    margin: 48px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .module-title .module-icon {
+    font-size: 18px;
+  }
+
+  /* ─── QUESTION CARD ─── */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .question-card:hover {
+    border-color: rgba(0,229,255,0.25);
+  }
+
+  .question-card:hover::before {
+    opacity: 1;
+  }
+
+  .question-card.answered {
+    border-color: rgba(0,229,255,0.15);
+  }
+
+  .question-card.correct {
+    border-color: rgba(0,224,150,0.4);
+    background: rgba(0,224,150,0.04);
+  }
+
+  .question-card.wrong {
+    border-color: rgba(255,61,113,0.4);
+    background: rgba(255,61,113,0.04);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  /* ─── OPTIONS ─── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    transition: all 0.15s;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.06);
+    transform: translateX(3px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+
+  /* States */
+  .option-btn.selected .opt-letter {
+    background: rgba(0,229,255,0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .option-btn.correct-answer {
+    background: rgba(0,224,150,0.1) !important;
+    border-color: var(--green) !important;
+    color: #fff;
+  }
+
+  .option-btn.correct-answer .opt-letter {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+  }
+
+  .option-btn.wrong-answer {
+    background: rgba(255,61,113,0.1) !important;
+    border-color: var(--accent2) !important;
+    color: #fff;
+  }
+
+  .option-btn.wrong-answer .opt-letter {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+
+  /* ─── FEEDBACK ─── */
+  .feedback {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .feedback.show { display: flex; }
+
+  .feedback.correct-fb {
+    background: rgba(0,224,150,0.1);
+    border: 1px solid rgba(0,224,150,0.3);
+    color: var(--green);
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(255,61,113,0.1);
+    border: 1px solid rgba(255,61,113,0.3);
+    color: var(--accent2);
+  }
+
+  /* ─── CONTROLS ─── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-top: 56px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,229,255,0.3);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  /* ─── RESULTS ─── */
+  .results-panel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(10,12,16,0.97);
+    backdrop-filter: blur(20px);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .results-panel.show { display: flex; }
+
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .results-icon {
+    font-size: 56px;
+    margin-bottom: 20px;
+  }
+
+  .results-title {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .results-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin: 24px 0;
+  }
+
+  .results-pct {
+    font-size: 18px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 32px;
+  }
+
+  .results-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .results-stat {
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .results-stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .results-stat-num.g { color: var(--green); }
+  .results-stat-num.r { color: var(--accent2); }
+  .results-stat-num.y { color: var(--accent3); }
+
+  .results-stat-label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Confetti particles */
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    animation: confetti-fall linear forwards;
+    pointer-events: none;
+    z-index: 300;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    header { padding: 32px 20px 24px; }
+    .progress-wrap { padding: 12px 20px; }
+    .main { padding: 24px 16px 60px; }
+    .question-card { padding: 20px; }
+    .results-card { padding: 32px 24px; }
+    .results-score { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">📚 ENSET Mohammedia · HESTIM · Master CDSI</div>
+  <h1>QCM Sécurité Informatique</h1>
+  <div class="header-sub">Prof. Azeddine KHIAT — 90 questions · 9 modules</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progressBar"></div>
+  </div>
+  <div class="progress-stats" id="progressStats">0 / 90 répondues</div>
+  <div class="score-badge" id="scoreBadge">Score: 0</div>
+</div>
+
+<div class="main" id="quizContainer"></div>
+
+<div class="results-panel" id="resultsPanel">
+  <div class="results-card">
+    <div class="results-icon" id="resultsIcon">🎯</div>
+    <div class="results-title">Résultats finaux</div>
+    <div class="results-score" id="resultsScore">0/90</div>
+    <div class="results-pct" id="resultsPct">0%</div>
+    <div class="results-bars">
+      <div class="results-stat">
+        <div class="results-stat-num g" id="rCorrect">0</div>
+        <div class="results-stat-label">✅ Correctes</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-num r" id="rWrong">0</div>
+        <div class="results-stat-label">❌ Incorrectes</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-num y" id="rSkipped">0</div>
+        <div class="results-stat-label">⏭ Non répondues</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-num" id="rPct" style="color:var(--accent)">0%</div>
+        <div class="results-stat-label">Taux de réussite</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="restartQuiz()">↺ Recommencer</button>
+    <button class="btn btn-secondary" style="margin-left:8px" onclick="closeResults()">✕ Fermer</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // MODULE 1
+  { module: "🏛️ MODULE 1 — Cadre Juridique, Réglementaire & Éthique", q: "Quelle loi marocaine régit spécifiquement la protection des personnes physiques à l'égard du traitement des données à caractère personnel ?", opts: ["La loi 07-03", "La loi 08-09", "La loi 31-13", "Le RGPD"], ans: 1 },
+  { q: "Quelle autorité marocaine est chargée de veiller à l'application de la loi 08-09 ?", opts: ["La DGST", "La CNDP", "Le DGSSI", "L'ANRT"], ans: 1 },
+  { q: "La loi 07-03 complète le Code pénal marocain en incriminant spécifiquement :", opts: ["Le commerce électronique non déclaré", "Les infractions liées aux STAD (Systèmes de Traitement Automatisé des Données)", "Le non-respect du droit d'auteur applicatif", "La fuite involontaire de données logistiques"], ans: 1 },
+  { q: "Selon la loi 07-03, l'intention de nuire est-elle nécessaire pour caractériser l'accès frauduleux à un STAD ?", opts: ["Oui, uniquement si des données sont détruites", "Non, le simple accès non autorisé (même sans modification) constitue l'infraction", "Oui, s'il y a un profit financier", "Non, sauf si l'accès concerne un serveur d'État"], ans: 1 },
+  { q: "Dans quel cas une entreprise logistique basée au Maroc doit-elle obligatoirement se conformer au RGPD ?", opts: ["Dès qu'elle utilise un serveur hébergé en Europe", "Lorsqu'elle traite les données personnelles de résidents situés sur le territoire de l'Union Européenne", "Uniquement si ses actionnaires sont européens", "Jamais, les lois européennes ne s'appliquent pas en dehors de l'UE"], ans: 1 },
+  { q: "Quels sont les trois piliers du « Triangle de l'Éthique » selon le Prof. KHIAT ?", opts: ["Légalité, Rentabilité, Rapidité", "Confidentialité, Intégrité, Disponibilité", "Légalité, Respect de la confidentialité, Responsabilité", "Reconnaissance, Exploitation, Effacement des traces"], ans: 2 },
+  { q: "Que signifie « Pas de contrat écrit = Pas de test » dans le cadre d'un test d'intrusion éthique ?", opts: ["Un accord verbal suffit si le client est un partenaire historique", "Le hacking sans autorisation écrite préalable constitue un délit pénal, quelles que soient les intentions", "Le contrat peut être signé après la phase de reconnaissance passive", "C'est une recommandation commerciale optionnelle"], ans: 1 },
+  { q: "Qu'est-ce qu'un accord de non-divulgation (NDA) dans un projet d'audit de sécurité ?", opts: ["Un document qui autorise l'auditeur à utiliser des outils de brute force", "Un engagement juridique stipulant que l'auditeur ne divulguera pas les données sensibles découvertes", "Une décharge libérant le client de l'obligation de payer l'auditeur", "Un certificat de conformité légale délivré par la CNDP"], ans: 1 },
+  { q: "Quelle est la sanction principale encourue en cas de violation avérée de la confidentialité des données clients par un auditeur ?", opts: ["Une simple avertissement par email", "Des sanctions légales pénales et la destruction immédiate de la réputation professionnelle", "L'obligation de refaire l'audit gratuitement", "Une baisse du score CVSS des failles identifiées"], ans: 1 },
+  { q: "Dans l'écosystème logistique moderne, quelle est la problématique centrale liée aux données ?", opts: ["Réduire la taille des bases de données SQLite", "Exploiter la puissance des données (ERP, IoT, Supply Chain) tout en garantissant sécurité et conformité légale", "Supprimer l'utilisation du protocole HTTPS pour accélérer les échanges", "Remplacer tous les serveurs par des instances AWS EC2 sans pare-feu"], ans: 1 },
+  { q: "Le fait de modifier ou supprimer frauduleusement des données dans un STAD au Maroc est réprimé par :", opts: ["La loi 08-09", "La loi 07-03", "Le RGPD uniquement", "La charte de l'ENSET"], ans: 1 },
+  { q: "Le principe d'extraterritorialité est une caractéristique majeure de quelle réglementation ?", opts: ["La loi 08-09", "La loi 07-03", "Le RGPD", "La loi marocaine sur le e-commerce"], ans: 2 },
+  // MODULE 2
+  { module: "🕵️ MODULE 2 — Méthodologie de Pentest & Stratégies d'Audit", q: "Quelle approche de pentest simule une attaque externe « aveugle » sans aucune information préalable ?", opts: ["Boîte Blanche (White Box)", "Boîte Grise (Grey Box)", "Boîte Noire (Black Box)", "Red Teaming interne"], ans: 2 },
+  { q: "Dans quelle situation privilégie-t-on une approche en « Boîte Grise » (Grey Box) ?", opts: ["Pour auditer exhaustivement le code source d'une application mobile", "Pour simuler la menace d'un utilisateur interne ou d'un compte utilisateur standard compromis", "Pour tester la réactivité du SOC sans aucune information", "Pour configurer les règles de corrélation d'un SIEM"], ans: 1 },
+  { q: "L'approche en « Boîte Blanche » (White Box) se caractérise par :", opts: ["Une absence totale d'outils automatisés", "Une transparence totale où l'auditeur a accès aux architectures, documentations et parfois au code source", "Une attaque menée exclusivement la nuit", "L'utilisation obligatoire de l'outil MobSF en mode dynamique"], ans: 1 },
+  { q: "Qu'est-ce que le « Scope » (Périmètre) d'un pentest ?", opts: ["La liste des vulnérabilités classées par score CVSS", "La délimitation exacte des systèmes, adresses IP, réseaux et applications autorisés à être ciblés", "Le nombre d'auditeurs affectés au projet", "Le budget alloué à l'achat des licences logicielles"], ans: 1 },
+  { q: "Pourquoi la délimitation du périmètre (Scope) est-elle critique avant de lancer un scan ?", opts: ["Pour s'assurer que le scan va durer plus de 24 heures", "Pour éviter de cibler des systèmes tiers non autorisés, ce qui constituerait un délit pénal", "Pour masquer la présence de l'auditeur vis-à-vis du pare-feu", "Pour réduire la consommation de bande passante sur AWS"], ans: 1 },
+  { q: "Quelle est la première étape systématique de la méthodologie globale d'un Pentest ?", opts: ["L'exploitation des vulnérabilités", "L'élévation de privilèges", "La Reconnaissance (Information Gathering)", "L'effacement des traces (Covering Tracks)"], ans: 2 },
+  { q: "Quel est l'adage fondamental concernant la reconnaissance en pentest ?", opts: ["« Plus on attaque vite, moins on est détecté »", "« La précision de votre reconnaissance détermine le succès de votre exploitation »", "« L'exploitation doit toujours précéder la phase de scan »", "« Les outils automatisés remplacent l'analyse logique »"], ans: 1 },
+  { q: "Que fait l'auditeur immédiatement après avoir identifié une vulnérabilité critique ?", opts: ["Il efface les logs du système pour tester le SIEM", "Il documente la faille, évalue son impact et prépare les recommandations de remédiation", "Il revend l'information au constructeur", "Il reconfigure le serveur de production du client"], ans: 1 },
+  { q: "Quelle est la différence majeure entre un audit de vulnérabilités classique et un pentest ?", opts: ["L'audit utilise des outils, le pentest se fait uniquement à la main", "Le pentest va jusqu'à la démonstration concrète de l'exploitation (PoC) pour qualifier l'impact réel", "L'audit est illégal sans contrat, le pentest est toujours légal", "Il n'y a aucune différence, ce sont des synonymes exacts"], ans: 1 },
+  { q: "Que signifie l'acronyme CVSS utilisé dans les rapports de pentest ?", opts: ["Cyber Security Vulnerability Scanner", "Common Vulnerability Scoring System", "Central Verified Security Server", "Code Verification Standard System"], ans: 1 },
+  { q: "Pourquoi l'étape de « Rapport » est-elle considérée comme la valeur réelle d'un pentest ?", opts: ["Parce qu'elle contient les codes d'accès de l'administrateur", "Parce qu'elle fournit un livrable structuré et actionnable avec des solutions de remédiation pour corriger les failles", "Parce qu'elle permet de facturer des frais supplémentaires au client", "Parce qu'elle est automatiquement générée par Nmap"], ans: 1 },
+  { q: "Quelle est la posture d'un hacker éthique face aux vulnérabilités découvertes ?", opts: ["Les garder secrètes pour un usage personnel", "Toujours prévenir le client et l'aider activement à les corriger via des recommandations précises", "Publier les exploits directement sur les réseaux sociaux", "Ignorer les failles de niveau « Low » ou « Info »"], ans: 1 },
+  // MODULE 3
+  { module: "🚩 MODULE 3 — Introduction au CTF (Capture The Flag)", q: "Qu'est-ce qu'un CTF (Capture The Flag) selon les supports de cours ?", opts: ["Un jeu vidéo de tir en réseau", "Une simulation légale d'intrusion et un entraînement méthodologique rigoureux", "Un outil de brute force automatisé pour Windows", "Une attaque par déni de service distribué (DDoS)"], ans: 1 },
+  { q: "Quelle est l'erreur fréquente commise par les débutants en compétition CTF ?", opts: ["Passer trop de temps sur la phase de reconnaissance", "Penser que la vitesse et l'utilisation désordonnée d'outils priment sur la méthode et la logique", "Lire attentivement les consignes de l'énoncé", "Utiliser Kali Linux au lieu de Windows"], ans: 1 },
+  { q: "Quel principe fondamental distingue un CTF d'une attaque informatique réelle ?", opts: ["Le CTF est une enquête logique structurée dans un cadre totalement virtuel et autorisé", "Le CTF détruit définitivement les machines cibles", "Le CTF ne nécessite aucune compétence réseau", "Le CTF se déroule obligatoirement sur le protocole SMBv1"], ans: 0 },
+  { q: "Dans un CTF, qu'est-ce qu'un « Flag » ?", opts: ["Un fichier image représentant un drapeau national", "Une chaîne de caractères unique cachée prouvant qu'une étape ou un système a été compromis", "Une option de configuration dans le fichier AndroidManifest.xml", "Un script de défense pour bloquer les ports ouverts"], ans: 1 },
+  { q: "Quel type de compétition CTF propose des défis séparés par catégories indépendantes (Crypto, Web, Forensics, Reverse) ?", opts: ["Boot2Root", "Jeopardy", "Attack-Defense en temps réel", "Red Team vs Blue Team"], ans: 1 },
+  { q: "Une compétition de type « Boot2Root » consiste à :", opts: ["Résoudre de petites énigmes de mathématiques chiffrées", "Compromettre une machine virtuelle de bout en bout, jusqu'à l'obtention des privilèges maximaux (root/SYSTEM)", "Configurer un agent Wazuh sur AWS", "Créer une application mobile bancaire sécurisée"], ans: 1 },
+  { q: "« On ne force pas la porte. On cherche la clé. » Cette phrase illustre l'importance de :", opts: ["L'attaque par dictionnaire sur SSH", "L'analyse logique et méthodologique face à une cible plutôt que l'acharnement brutal", "L'achat de clés de licence professionnelles", "L'utilisation exclusive de John the Ripper"], ans: 1 },
+  { q: "Quelle catégorie de défi CTF se concentre sur l'analyse de fichiers mémoire, de captures réseau (pcap) ou de disques durs ?", opts: ["Web Exploitation", "Reverse Engineering", "Forensics", "Cryptography"], ans: 2 },
+  // MODULE 4
+  { module: "🔍 MODULE 4 — Reconnaissance & Scanner avec Nmap", q: "Quel outil est le « Maître incontournable » pour la cartographie réseau et la découverte de ports ouverts ?", opts: ["Nikto", "Nmap", "John the Ripper", "Hydra"], ans: 1 },
+  { q: "Dans la commande `nmap -sV -sC <target>`, à quoi correspond l'option `-sV` ?", opts: ["L'activation du mode « Super Fast Scan »", "La détection des versions exactes des logiciels et services s'exécutant derrière les ports ouverts", "La vérification de la signature du système d'exploitation", "Le scan exclusif des connexions de type VPN"], ans: 1 },
+  { q: "Dans la commande `nmap -sV -sC <target>`, quel est le rôle de l'option `-sC` ?", opts: ["Lancer une attaque par injection SQL de base", "Exécuter l'ensemble des scripts par défaut du moteur NSE (Nmap Scripting Engine)", "Chiffrer le trafic de scan pour contourner le pare-feu", "Scanner uniquement la couche de transport CISCO"], ans: 1 },
+  { q: "Pourquoi est-il crucial de découvrir la version précise d'un service (ex: Apache 2.4.49) ?", opts: ["Pour réduire le temps d'attente du scan", "Pour pouvoir rechercher des vulnérabilités spécifiques et des CVE exploitables associées à cette version", "Pour être certain que le serveur utilise MySQL", "Pour mapper un lecteur réseau via GPO"], ans: 1 },
+  { q: "Quelle commande Nmap vérifie si une machine est vulnérable à EternalBlue (MS17-010) ?", opts: ["nmap -p 80 --script xss <target>", "nmap -p 445 --script smb-vuln-ms17-010 <target>", "nmap -sS -O --script brute <target>", "nmap --format=NTLM <target>"], ans: 1 },
+  { q: "Quel port réseau est analysé en priorité lors de la recherche de la faille MS17-010 ?", opts: ["Port 22 (SSH)", "Port 80 (HTTP)", "Port 445 (SMB)", "Port 3389 (RDP)"], ans: 2 },
+  { q: "Que signifie l'acronyme NSE au sein de l'architecture de Nmap ?", opts: ["Network Security Extension", "Nmap Scripting Engine", "Network System Encryption", "Node Search Environment"], ans: 1 },
+  { q: "Si Nmap indique qu'un port est « Filtered », cela signifie généralement que :", opts: ["Le port est définitivement fermé sur le serveur", "Un pare-feu empêche Nmap de déterminer si le port est ouvert ou fermé", "Le service nécessite une authentification par mot de passe", "Le port exécute une application mobile hybride"], ans: 1 },
+  { q: "Quelle option de Nmap permet de tenter de deviner le système d'exploitation (OS fingerprinting) ?", opts: ["-sV", "-O", "-p-", "-f"], ans: 1 },
+  { q: "Que cible l'option `-p-` lors d'un scan Nmap ?", opts: ["Elle ignore le scan de ports et vérifie uniquement le ping", "Elle force le scan de l'intégralité des 65535 ports TCP", "Elle limite le scan aux 10 ports les plus critiques", "Elle supprime les messages d'erreur de la console"], ans: 1 },
+  // MODULE 5
+  { module: "🌐 MODULE 5 — Architecture Web & Sécurité Applicative", q: "Quels sont les trois piliers technologiques fondamentaux du Front-End d'une architecture Web ?", opts: ["PHP, Python, Java", "HTML, CSS, JavaScript", "MySQL, PostgreSQL, Oracle", "Docker, Kubernetes, AWS"], ans: 1 },
+  { q: "Quelle faille de sécurité majeure cible directement le navigateur de l'utilisateur final au niveau du Front-End ?", opts: ["L'injection SQL (SQLi)", "Le Cross-Site Scripting (XSS)", "Le Broken Access Control", "La faille EternalBlue"], ans: 1 },
+  { q: "Le Cross-Site Scripting (XSS) survient principalement lorsque :", opts: ["Un script malveillant est injecté et exécuté à l'insu de l'utilisateur dans son navigateur par manque de filtrage", "La base de données MySQL accepte des requêtes anonymes", "Le serveur web plante à cause d'une surcharge de requêtes HTTP", "L'administrateur utilise un mot de passe faible sur SSH"], ans: 0 },
+  { q: "Quel est l'impact typique d'une attaque XSS réussie ?", opts: ["Le chiffrement complet du disque dur du serveur web", "Le vol de jetons de session (cookies), la redirection vers des sites malveillants ou la dégradation visuelle de la page", "L'accès direct aux privilèges SYSTEM du noyau Windows", "La modification des politiques de groupe (GPO) de l'Active Directory"], ans: 1 },
+  { q: "Dans une architecture Web moderne, quel composant gère la logique métier et expose les API ?", opts: ["Le Front-End", "Le Back-End", "Le navigateur web", "La feuille de style CSS"], ans: 1 },
+  { q: "Pourquoi le Back-End et ses API constituent-ils des cibles prioritaires pour les attaquants ?", opts: ["Parce qu'ils contiennent le code d'animation CSS", "Parce que la logique métier y est exposée, ouvrant la voie au contournement d'authentification et aux injections", "Parce qu'ils s'exécutent localement sur le smartphone de l'utilisateur", "Parce qu'ils n'utilisent jamais de base de données relationnelle"], ans: 1 },
+  { q: "Quel composant assure la persistance, l'organisation et la récupération de l'information critique ?", opts: ["Le framework React", "La base de données (BDD)", "L'équilibreur de charge (Load Balancer)", "Le fichier AndroidManifest"], ans: 1 },
+  { q: "Qu'est-ce qu'une injection SQL (SQLi) ?", opts: ["Une corruption physique des barrettes de mémoire RAM", "Une technique insérant du code SQL malveillant via une saisie non nettoyée pour forcer l'interpréteur à exécuter des commandes non prévues", "Un protocole de chiffrement des tables de données", "Un outil de force brute pour cracker le fichier /etc/shadow"], ans: 1 },
+  { q: "Une requête `SELECT * FROM users WHERE nom='' OR '1'='1'` vise à :", opts: ["Supprimer la table des utilisateurs", "Forcer la condition à être toujours vraie (1=1), permettant de contourner l'authentification sans connaître le mot de passe", "Chiffrer la base de données à des fins de rançon", "Tester la vitesse de réponse du serveur DNS"], ans: 1 },
+  { q: "Quelle est la contremesure la plus efficace contre l'injection SQL ?", opts: ["Masquer les messages d'erreur SQL côté client", "Utiliser systématiquement des requêtes préparées (Prepared Statements / Requêtes paramétrées)", "Installer un antivirus sur le serveur web", "Changer fréquemment le mot de passe root de la base de données"], ans: 1 },
+  { q: "Pourquoi les requêtes préparées bloquent-elles les injections SQL ?", opts: ["Elles bloquent l'adresse IP de l'attaquant automatiquement", "Elles séparent strictement la structure du code SQL des données saisies, empêchant l'interpréteur de considérer la saisie comme une commande", "Elles forcent l'utilisation du protocole SMBv1", "Elles chiffrent les entrées avec l'algorithme AES-256"], ans: 1 },
+  { q: "Quel risque majeur est associé à la faille « Broken Access Control » sur une API ?", opts: ["Un utilisateur standard peut accéder à des ressources ou exécuter des actions réservées aux administrateurs", "Le site web devient indisponible pour tous les utilisateurs", "Les scripts JavaScript ne s'exécutent plus dans le navigateur", "L'application mobile est rejetée du Google Play Store"], ans: 0 },
+  // MODULE 6
+  { module: "🔨 MODULE 6 — Attaques de Force Brute & Outils de Cracking", q: "Qu'est-ce qu'une attaque par Force Brute ?", opts: ["Une tentative d'intrusion physique dans la salle des serveurs", "Une méthode testant systématiquement toutes les combinaisons possibles de mots de passe jusqu'à trouver la bonne", "Une injection de scripts malveillants dans le Front-End", "L'exploitation d'une faille de gestion de mémoire dans SMBv1"], ans: 1 },
+  { q: "Quelle est la différence entre une attaque par force brute classique et une attaque par « Dictionnaire » ?", opts: ["L'attaque par dictionnaire teste des combinaisons aléatoires de symboles", "L'attaque par dictionnaire s'appuie sur une liste prédéfinie de mots réels ou de mots de passe courants (ex: rockyou.txt)", "L'attaque par dictionnaire est uniquement exécutée hors ligne", "La force brute classique ne cible jamais les services réseau"], ans: 1 },
+  { q: "Quelle est la caractéristique fondamentale de l'outil THC-Hydra ?", opts: ["C'est un outil d'attaque par force brute hors ligne (offline)", "C'est un outil de force brute en ligne (online live cracking) ciblant les services réseau actifs (SSH, FTP, HTTP...)", "Il sert exclusivement à auditer le manifeste des applications Android", "Il génère des certificats de clé publique pour le Certificate Pinning"], ans: 1 },
+  { q: "Pourquoi la vitesse d'une attaque THC-Hydra est-elle intrinsèquement limitée ?", opts: ["Parce que l'outil est mal codé", "Parce qu'elle dépend des performances du réseau et peut être bloquée par des mécanismes de défense (Rate Limiting, Fail2ban, WAF)", "Parce que les hashes sont trop volumineux à calculer localement", "Parce que l'outil n'est compatible qu'avec les architectures AWS minimales"], ans: 1 },
+  { q: "Quelle est la caractéristique fondamentale de l'outil John the Ripper ?", opts: ["C'est un outil d'attaque en ligne qui envoie des milliers de requêtes POST au serveur", "C'est un outil de cracking de mots de passe hors ligne (offline) travaillant sur des fichiers de hachages (hashes) préalablement extraits", "C'est un plugin pour le navigateur Web", "C'est le pare-feu logique par défaut dans AWS"], ans: 1 },
+  { q: "Pourquoi John the Ripper est-il extrêmement rapide par rapport à Hydra ?", opts: ["Il ne nécessite pas de wordlist", "Il calcule les hashes localement sans aucune interaction ni dépendance vis-à-vis du réseau", "Il exploite la faille MS17-010", "Il ne cible que le système d'exploitation Android"], ans: 1 },
+  { q: "Sur Linux, quel fichier contient les hachages chiffrés des mots de passe utilisateurs, cible de John the Ripper ?", opts: ["/etc/passwd", "/etc/shadow", "/var/log/syslog", "/etc/hosts"], ans: 1 },
+  { q: "Quelle est la syntaxe exacte pour une attaque par dictionnaire avec John the Ripper et rockyou.txt ?", opts: ["john --online --wordlist=rockyou.txt /etc/shadow", "john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt", "hydra -w rockyou.txt -f hash.txt", "john -sC -sV rockyou.txt"], ans: 1 },
+  { q: "Quelle commande permet d'afficher les mots de passe crackés et sauvegardés par John the Ripper ?", opts: ["john --show hash.txt", "john --print shadow", "hydra -l admin -p show", "nmap --script john-show"], ans: 0 },
+  { q: "Quel format de hash doit-on utiliser lors du cracking de mots de passe d'un système Windows ?", opts: ["MD5-crypt Linux", "NTLM", "Bcrypt", "SHA-256 Android"], ans: 1 },
+  { q: "Face aux attaques par force brute en ligne, quelles contremesures sont préconisées ?", opts: ["Désactiver complètement le protocole HTTPS", "Mettre en place un verrouillage de compte après X tentatives, du Rate Limiting, des CAPTCHA et du MFA", "Remplacer les requêtes préparées par des requêtes simples", "Utiliser l'outil SQLMap en mode passif"], ans: 1 },
+  { q: "Quelle est la principale faiblesse humaine exploitée par les attaques par dictionnaire ?", opts: ["L'utilisation de navigateurs web obsolètes", "Le choix de mots de passe faibles, prédictibles, courts ou basés sur des mots du dictionnaire courant", "L'installation d'agents Wazuh sans clé de licence", "Le refus d'utiliser des architectures cloud AWS"], ans: 1 },
+  // MODULE 7
+  { module: "💻 MODULE 7 — Vulnérabilités Majeures & Étude d'EternalBlue", q: "Quelle est la référence officielle de la faille connue sous le nom d'EternalBlue ?", opts: ["CVE-2021-44228", "CVE-2017-0144 (MS17-010)", "CVE-2019-11931", "CVE-2023-38831"], ans: 1 },
+  { q: "Quel protocole réseau est directement ciblé par la vulnérabilité EternalBlue ?", opts: ["SSHv2", "SMBv1 (Server Message Block version 1)", "RDPv3", "HTTP/2"], ans: 1 },
+  { q: "Quel type de vulnérabilité technique caractérise EternalBlue au niveau de la mémoire ?", opts: ["Une faille XSS stocké", "Un défaut de validation menant à un dépassement d'entier / corruption mémoire (Buffer Overflow) dans le pilote srv.sys", "Un mot de passe codé en dur dans l'Active Directory", "Une absence de chiffrement TLS sur le port 80"], ans: 1 },
+  { q: "Quel est l'impact maximal pour un attaquant distant qui exploite avec succès EternalBlue ?", opts: ["Un simple déni de service (Écran bleu) sans accès aux données", "Une exécution de code à distance (RCE) lui octroyant un contrôle total avec les privilèges SYSTEM", "L'interception passive des emails de l'entreprise", "Le téléchargement de l'application InsecureBankv2"], ans: 1 },
+  { q: "Quels malwares ont utilisé EternalBlue comme moteur de propagation automatique en 2017 ?", opts: ["Stuxnet et Duqu", "WannaCry et NotPetya", "Pegasus et FinFisher", "Conficker et Sasser"], ans: 1 },
+  { q: "Quelle était la particularité destructrice de NotPetya ?", opts: ["Il remboursait les victimes après 24 heures", "Sous couvert d'un ransomware, son objectif réel était la destruction pure et simple des données, sans possibilité de récupération", "Il ne ciblait que les téléphones Android", "Il réparait la faille SMBv1 après son passage"], ans: 1 },
+  { q: "Quel framework contient le module `exploit/windows/smb/ms17_010_eternalblue` ?", opts: ["Wireshark", "Metasploit (msfconsole)", "MobSF", "OWASP ZAP"], ans: 1 },
+  { q: "Quel type de privilèges l'attaquant obtient-il sur la machine Windows compromise via EternalBlue ?", opts: ["Privilèges d'utilisateur invité (Guest)", "Privilèges SYSTEM (les plus élevés du système d'exploitation Windows)", "Privilèges d'auditeur externe uniquement", "Privilèges limités au navigateur Web"], ans: 1 },
+  { q: "Quelle est la contremesure immédiate contre EternalBlue ?", opts: ["Installer une base de données PostgreSQL", "Appliquer le correctif MS17-010, désactiver définitivement SMBv1 et bloquer le port 445 aux frontières du réseau", "Activer l'obfuscation de code avec ProGuard", "Lancer un outil de brute force avec Hydra sur le port 22"], ans: 1 },
+  { q: "Le terme « Worm » (Ver informatique) appliqué à WannaCry signifie que le malware :", opts: ["Nécessite une action humaine (clic) pour infecter chaque nouvelle machine", "Est capable de scanner le réseau et de s'auto-répliquer d'une machine vulnérable à une autre sans aucune intervention humaine", "S'exécute uniquement à l'intérieur d'un émulateur Android", "Est écrit exclusivement en langage HTML/CSS"], ans: 1 },
+  // MODULE 8
+  { module: "📱 MODULE 8 — Sécurité des Applications Mobiles", q: "Quel est le référentiel universel standardisé pour structurer un audit de sécurité mobile rigoureux ?", opts: ["OWASP Top 10 Web", "OWASP MASVS (Mobile Application Security Verification Standard)", "Le guide CISCO CCNA", "La norme de cryptographie AES-256"], ans: 1 },
+  { q: "Lors de l'analyse statique d'une application Android (.apk), quel fichier contient la liste des permissions et des composants clés ?", opts: ["classes.dex", "AndroidManifest.xml", "strings.xml", "build.gradle"], ans: 1 },
+  { q: "Quelle affirmation décrit le mieux la sécurité du code source d'une application mobile publiée ?", opts: ["Le code source mobile est totalement impossible à décompiler", "Le code source mobile est public par nature car un APK peut être facilement décompilé ; il ne faut donc jamais y coder de secrets en dur", "Seules les applications hybrides peuvent être lues en clair", "Le chiffrement du Play Store empêche toute analyse statique"], ans: 1 },
+  { q: "Qu'est-ce que l'outil MobSF (Mobile Security Framework) ?", opts: ["Un pare-feu réseau pour terminaux mobiles", "Une suite logicielle automatisée pour réaliser des analyses statiques et dynamiques sur des applications mobiles (Android/iOS)", "Un framework d'exploitation similaire à Metasploit pour SMBv1", "Une base de données chiffrée pour remplacer SQLite"], ans: 1 },
+  { q: "Quel mécanisme empêche les attaques Man-in-the-Middle (MitM) même si un certificat racine malveillant est installé sur le téléphone ?", opts: ["L'utilisation d'une simple URL débutant par http://", "Le Certificate Pinning (Épinglage de certificat) qui force l'application à valider la clé publique spécifique du serveur de confiance", "L'activation des permissions de stockage local", "Le masquage de l'adresse IP de l'émulateur"], ans: 1 },
+  { q: "Pour sécuriser le stockage de données ultra-sensibles (tokens, clés cryptographiques) sur Android, quelle solution privilégier ?", opts: ["Les écrire en texte clair dans les SharedPreferences", "Utiliser le système Android Keystore", "Les stocker dans une table SQLite classique sans mot de passe", "Les masquer dans le dossier temporaire /tmp"], ans: 1 },
+  { q: "Quelle est la différence entre l'Analyse Statique et l'Analyse Dynamique d'une application mobile ?", opts: ["L'analyse statique nécessite un smartphone rooté, pas l'analyse dynamique", "L'analyse statique examine le code sans exécuter l'application, tandis que l'analyse dynamique observe son comportement en cours d'exécution (Runtime)", "L'analyse statique est payante, l'analyse dynamique est gratuite", "L'analyse statique est réservée à iOS, l'analyse dynamique à Android"], ans: 1 },
+  { q: "Quels outils de « Dynamic Instrumentation » permettent de modifier le comportement d'une application mobile en temps réel ?", opts: ["Nmap et Nikto", "Frida et Objection", "Hydra et John the Ripper", "Wazuh et AWS CloudTrail"], ans: 1 },
+  { q: "L'application « InsecureBankv2 » est un exemple d'application :", opts: ["Totalement sécurisée selon le standard MASVS niveau 2", "Volontairement vulnérable conçue spécifiquement pour l'apprentissage des techniques de pentest mobile", "Déployée en production par les banques marocaines", "Destinée exclusivement à la gestion des conteneurs AWS EC2"], ans: 1 },
+  { q: "Dans les « 7 familles de contrôle » du pentest mobile, que vérifie-t-on dans la famille « Permissions » ?", opts: ["Si l'application demande l'accès à des privilèges excessifs ou non justifiés par rapport à sa logique métier réelle", "Si le serveur utilise une base de données MySQL ou Oracle", "Si le développeur possède la certification Cisco Ethical Hacker", "Si le mot de passe root du système Linux a été modifié"], ans: 0 },
+  // MODULE 9
+  { module: "🛡️ MODULE 9 — Supervision SOC, SIEM/EDR Wazuh & Cloud AWS", q: "Quel est le rôle principal d'une solution SIEM au sein d'un SOC ?", opts: ["Bloquer physiquement les accès aux locaux de l'entreprise", "Centraliser, corréler et analyser en temps réel les logs de sécurité provenant de multiples sources pour détecter les menaces", "Chiffrer les communications des applications mobiles", "Scanner les ports ouverts à la manière de Nmap"], ans: 1 },
+  { q: "Dans l'atelier Wazuh sur AWS, quel composant est installé directement sur les machines surveillées (Endpoints) ?", opts: ["Le serveur centralisé Wazuh", "L'Agent Wazuh", "L'instance AWS EC2 Dashboard", "Le script Hydra"], ans: 1 },
+  { q: "Qu'est-ce que le module FIM (File Integrity Monitoring) de Wazuh ?", opts: ["Un outil de brute force pour l'Active Directory", "Un mécanisme surveillant en continu l'intégrité des fichiers critiques en alertant en cas de modification, création ou suppression suspecte", "Un protocole remplaçant SMBv1", "Une exigence exclusive du RGPD européen"], ans: 1 },
+  { q: "Que mesurent précisément les indicateurs MTTD et MTTR suivis par les équipes SOC ?", opts: ["Le coût financier des serveurs AWS par mois", "Le Temps Moyen de Détection (Mean Time To Detect) et le Temps Moyen de Réponse/Remédiation (Mean Time To Respond) face à un incident", "Le nombre total de lignes de code JavaScript dans le Front-End", "La vitesse d'exécution de John the Ripper sur GPU"], ans: 1 }
+];
+
+// State
+let answers = new Array(questions.length).fill(null);
+let score = 0;
+
+function buildQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  let currentModule = '';
+
+  questions.forEach((q, i) => {
+    if (q.module && q.module !== currentModule) {
+      currentModule = q.module;
+      const mDiv = document.createElement('div');
+      mDiv.className = 'module-title';
+      mDiv.innerHTML = `<span class="module-icon"></span>${q.module}`;
+      container.appendChild(mDiv);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${i}`;
+
+    const optLetters = ['A', 'B', 'C', 'D'];
+    const optsHtml = q.opts.map((opt, j) => `
+      <button class="option-btn" id="opt-${i}-${j}" onclick="selectAnswer(${i}, ${j})" data-index="${j}">
+        <span class="opt-letter">${optLetters[j]}</span>
+        <span>${opt}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Q${String(i+1).padStart(2,'0')}</span>
+        <span class="q-text">${q.q}</span>
+      </div>
+      <div class="options">${optsHtml}</div>
+      <div class="feedback" id="fb-${i}"></div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  // Controls
+  const ctrlDiv = document.createElement('div');
+  ctrlDiv.className = 'controls';
+  ctrlDiv.innerHTML = `
+    <button class="btn btn-primary" onclick="showResults()">🎯 Voir mes résultats</button>
+    <button class="btn btn-secondary" onclick="resetQuiz()">↺ Réinitialiser</button>
+  `;
+  container.appendChild(ctrlDiv);
+}
+
+function selectAnswer(qIndex, optIndex) {
+  const q = questions[qIndex];
+  const card = document.getElementById(`card-${qIndex}`);
+  const feedback = document.getElementById(`fb-${qIndex}`);
+
+  // Already answered
+  if (answers[qIndex] !== null) return;
+
+  answers[qIndex] = optIndex;
+  const isCorrect = optIndex === q.ans;
+
+  // Style all options
+  q.opts.forEach((_, j) => {
+    const btn = document.getElementById(`opt-${qIndex}-${j}`);
+    btn.disabled = true;
+    if (j === q.ans) {
+      btn.classList.add('correct-answer');
+    } else if (j === optIndex && !isCorrect) {
+      btn.classList.add('wrong-answer');
+    }
+  });
+
+  // Card state
+  card.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  // Feedback
+  feedback.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  feedback.textContent = isCorrect
+    ? `✅ Bonne réponse !`
+    : `❌ Mauvaise réponse — La bonne réponse est : ${['A','B','C','D'][q.ans]}`;
+
+  if (isCorrect) score++;
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  const pct = (answered / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressStats').textContent = `${answered} / ${questions.length} répondues`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score}`;
+}
+
+function showResults() {
+  const answered = answers.filter(a => a !== null).length;
+  const wrong = answered - score;
+  const skipped = questions.length - answered;
+  const pct = Math.round((score / questions.length) * 100);
+
+  document.getElementById('resultsScore').textContent = `${score}/${questions.length}`;
+  document.getElementById('resultsPct').textContent = `${pct}% de réussite`;
+  document.getElementById('rCorrect').textContent = score;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rSkipped').textContent = skipped;
+  document.getElementById('rPct').textContent = pct + '%';
+
+  let icon = '😐';
+  if (pct >= 85) icon = '🏆';
+  else if (pct >= 70) icon = '🎯';
+  else if (pct >= 50) icon = '📚';
+  else icon = '💪';
+  document.getElementById('resultsIcon').textContent = icon;
+
+  document.getElementById('resultsPanel').classList.add('show');
+
+  if (pct >= 70) launchConfetti();
+}
+
+function closeResults() {
+  document.getElementById('resultsPanel').classList.remove('show');
+}
+
+function restartQuiz() {
+  closeResults();
+  resetQuiz();
+}
+
+function resetQuiz() {
+  answers = new Array(questions.length).fill(null);
+  score = 0;
+  buildQuiz();
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function launchConfetti() {
+  const colors = ['#00e5ff', '#ff3d71', '#ffdd57', '#00e096', '#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (Math.random() * 8 + 4) + 'px';
+      el.style.height = (Math.random() * 8 + 4) + 'px';
+      el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 60);
+  }
+}
+
+// Init
+buildQuiz();
+updateProgress();
+</script>
+</body>
+</html>
